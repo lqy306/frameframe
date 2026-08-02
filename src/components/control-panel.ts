@@ -10,6 +10,7 @@ export interface ControlPanelCallbacks {
   onCropReset(anchor: CropAnchor): void;
   onCropTarget(target: CropTarget): void;
   onCropEditing(active: boolean): void;
+  onCustomCamera(file: File): void;
 }
 
 interface SliderSpec {
@@ -53,6 +54,11 @@ export class ControlPanel {
             <select data-setting="cameraTemplate">
               <option value="ricoh_gr2">Ricoh GR II</option>
             </select>
+          </label>
+          <label class="field-row custom-camera-row">
+            <span><strong>自定义相机</strong><small>上传屏幕镂空的透明机身抠图</small></span>
+            <button class="button button-small" type="button" data-action="custom-camera">＋ 上传模板</button>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-action="custom-camera-file" hidden />
           </label>
           <label class="field-row"><span>排列方式</span>
             <select data-setting="layoutMode">
@@ -191,6 +197,15 @@ export class ControlPanel {
   }
 
   private installActions(): void {
+    this.element.querySelector<HTMLButtonElement>("[data-action='custom-camera']")?.addEventListener("click", () => {
+      this.element.querySelector<HTMLInputElement>("[data-action='custom-camera-file']")?.click();
+    });
+    this.element.querySelector<HTMLInputElement>("[data-action='custom-camera-file']")?.addEventListener("change", (event) => {
+      const file = (event.currentTarget as HTMLInputElement).files?.[0];
+      if (!file) return;
+      this.callbacks.onCustomCamera(file);
+      (event.currentTarget as HTMLInputElement).value = "";
+    });
     this.element.querySelector<HTMLButtonElement>("[data-action='reextract']")?.addEventListener("click", this.callbacks.onReextract);
     this.element.querySelector<HTMLInputElement>("[data-action='crop-edit']")?.addEventListener("change", (event) => {
       this.callbacks.onCropEditing((event.currentTarget as HTMLInputElement).checked);

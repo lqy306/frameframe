@@ -9,6 +9,7 @@ import { createToolbar } from "./components/toolbar";
 import { fitBackgroundColor } from "./image/color-extractor";
 import { ColorWorkerClient } from "./image/color-worker-client";
 import { canvasToBlob, renderComposite } from "./image/compositor";
+import { createCustomCameraTemplate } from "./image/custom-template";
 import { getLayoutGeometry } from "./image/layout-geometry";
 import { decodePhoto, loadTemplateResources } from "./image/resource-manager";
 
@@ -45,6 +46,7 @@ export class CameraFrameApp {
   private renderGeneration = 0;
   private dirty = false;
   private lastExportUrl: string | null = null;
+  private customTemplateCounter = 0;
   private readonly colorWorker = new ColorWorkerClient();
   private readonly preview: PreviewCanvasView;
   private readonly controls: ControlPanel;
@@ -69,6 +71,7 @@ export class CameraFrameApp {
         this.gestures.setEnabled(active);
         this.preview.setGestureActive(active);
       },
+      onCustomCamera: (file) => void this.addCustomCamera(file),
     });
     this.gestures = new CropGestureController(this.preview.stage, this.activeCrops().photo, (transform, final) => {
       const crops = this.activeCrops();
@@ -238,6 +241,42 @@ export class CameraFrameApp {
     this.dirty = Boolean(this.photo);
     this.scheduleRender(0);
     this.preview.setStatus("已恢复默认参数。", "success");
+  }
+
+  private async addCustomCamera(file: File): Promise<void> {
+    if (!this.resources) {
+      this.preview.setStatus("固定模板尚未载入，请稍后再试。", "error");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      this.preview.setStatus("请选择 PNG 图片（需要透明背景）。", "error");
+      return;
+    }
+    this.preview.setStatus(`正在本机生成自定义模板 ${file.name}…`, "working");
+    try {
+      this.customTemplateCounter += 1;
+      const id = `custom_${this.customTemplateCounter}`;
+      const label = file.name.replace(/\.[^.]+$/, "") || id;
+      const firstTemplate = Object.values(this.resources.templates)[0];
+      const template = await createCustomCameraTemplate({
+        file,
+        id,
+        label,
+        sharedBackgroundTexture: firstTemplate.backgroundTexture,
+      });
+      this.resources.templates[id] = template;
+      this.resources.config.cameraTemplates.push(template.definition);
+      this.settings.cameraTemplate = id;
+      this.controls.setCameraTemplates(this.resources.config.cameraTemplates, id);
+      this.controls.update(this.settings);
+      this.syncLayoutPresentation();
+      this.dirty = Boolean(this.photo);
+      if (this.photo) await this.renderPreview(false);
+      this.preview.setStatus(`已生成自定义相机 ${label} 并自动选用。`, "success");
+    } catch (error) {
+      this.preview.setStatus(error instanceof Error ? error.message : String(error), "error");
+      this.showError("自定义相机生成失败", error);
+    }
   }
 
   private scheduleRender(delay: number, fast = false): void {

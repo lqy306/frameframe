@@ -171,6 +171,8 @@ button:disabled, select:disabled { opacity: 0.42; cursor: not-allowed; }
 .field-row > span, .toggle-row strong { font-size: 13px; font-weight: 590; }
 .toggle-row > span { display: flex; flex-direction: column; gap: 2px; }
 .toggle-row small { color: var(--muted); font-size: 10px; }
+.custom-camera-row > span { display: flex; flex-direction: column; gap: 2px; }
+.custom-camera-row small { color: var(--muted); font-size: 10px; }
 select {
   min-width: 146px; min-height: 44px; padding: 0 32px 0 12px; border: 1px solid var(--line); border-radius: 11px;
   background: var(--surface-raised); color: var(--text);
