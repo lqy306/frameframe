@@ -1,3 +1,6 @@
+import { Capacitor } from "@capacitor/core";
+import { Directory, Filesystem } from "@capacitor/filesystem";
+import { Share } from "@capacitor/share";
 import { cloneDefaultCrop, cloneDefaultSettings } from "./config/defaults";
 import { loadSettings, saveSettings } from "./config/persistence";
 import type { ColorCandidate, CropAnchor, CropTransform, LayoutMode, PhotoResource, ProcessingSettings, TemplateResources } from "./config/types";
@@ -346,6 +349,14 @@ export class CameraFrameApp {
       const extension = this.settings.outputFormat === "png" ? "png" : "jpg";
       const filename = `CameraFrame_${timestamp()}.${extension}`;
       const file = new File([blob], filename, { type: blob.type });
+      if (Capacitor.isNativePlatform()) {
+        const outcome = await this.saveToNative(file);
+        if (outcome === "shared") this.preview.setStatus("已保存并打开系统分享。", "success");
+        else if (outcome === "saved") this.preview.setStatus("已保存到“文件”应用；也可在分享面板中存入相册。", "success");
+        else this.preview.setStatus("已取消分享；图片仍保存在“文件”应用中。", "normal");
+        this.dirty = false;
+        return;
+      }
       let shared = false;
       if (share && navigator.share) {
         try {
@@ -369,6 +380,30 @@ export class CameraFrameApp {
       this.showError("保存失败", error);
     } finally {
       this.preview.setReady(true);
+    }
+  }
+
+  /** APK（Capacitor WebView）内保存：写入“文件”应用后弹系统分享，便于存入相册。 */
+  private async saveToNative(file: File): Promise<"shared" | "saved" | "cancelled"> {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error("读取图片数据失败。"));
+      reader.readAsDataURL(file);
+    });
+    const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+    const result = await Filesystem.writeFile({
+      path: file.name,
+      data: base64,
+      directory: Directory.Documents,
+      recursive: true,
+    });
+    try {
+      await Share.share({ title: "frameframe", url: result.uri });
+      return "shared";
+    } catch (error) {
+      if (error instanceof Error && error.message.toLowerCase().includes("cancel")) return "cancelled";
+      return "saved";
     }
   }
 

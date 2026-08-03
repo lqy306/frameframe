@@ -1,4 +1,4 @@
-package com.lqy306.cameraframe;
+package com.lqy306.frameframe;
 
 import com.getcapacitor.BridgeActivity;
 

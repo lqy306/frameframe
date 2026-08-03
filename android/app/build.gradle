@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.lqy306.cameraframe"
+    namespace "com.lqy306.frameframe"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.lqy306.cameraframe"
+        applicationId "com.lqy306.frameframe"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

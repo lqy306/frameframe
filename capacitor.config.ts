@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.lqy306.cameraframe",
-  appName: "Camera Frame",
+  appId: "com.lqy306.frameframe",
+  appName: "frameframe",
   webDir: "dist",
   androidScheme: "https",
 };

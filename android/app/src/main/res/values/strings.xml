@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Camera Frame</string>
-    <string name="title_activity_main">Camera Frame</string>
-    <string name="package_name">com.lqy306.cameraframe</string>
-    <string name="custom_url_scheme">com.lqy306.cameraframe</string>
+    <string name="app_name">frameframe</string>
+    <string name="title_activity_main">frameframe</string>
+    <string name="package_name">com.lqy306.frameframe</string>
+    <string name="custom_url_scheme">com.lqy306.frameframe</string>
 </resources>
